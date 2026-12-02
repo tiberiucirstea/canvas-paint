@@ -156,7 +156,45 @@ document.addEventListener("mouseup", function () {
     }
     currentShape = null;
     drawAll();
+    updateShapeList();
 });
+
+// ===================== List of shapes =====================
+const shapeList = document.getElementById("shapeList");
+
+/**
+ * Displays all the shapes from the shapes array in the list from the side panel.
+ * Each item has the name of the shape and a Delete button.
+ */
+function updateShapeList() {
+    // the old items are removed and the list is built again
+    shapeList.innerHTML = "";
+
+    for (let i = 0; i < shapes.length; i++) {
+        const li = document.createElement("li");
+
+        // the name of the shape, for example "ellipse 1"
+        const name = document.createElement("span");
+        name.textContent = shapes[i].type + " " + (i + 1);
+        // the text is shown in the color of the shape
+        name.style.color = shapes[i].color;
+
+        const btnDelete = document.createElement("button");
+        btnDelete.type = "button";
+        btnDelete.textContent = "Delete";
+        btnDelete.addEventListener("click", function () {
+            // splice(i, 1) removes one element from position i of the array
+            // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice
+            shapes.splice(i, 1);
+            drawAll();
+            updateShapeList();
+        });
+
+        li.appendChild(name);
+        li.appendChild(btnDelete);
+        shapeList.appendChild(li);
+    }
+}
 
 // ===================== Export PNG =====================
 document.getElementById("btnExportPng").addEventListener("click", function () {
