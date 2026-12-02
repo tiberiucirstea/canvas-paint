@@ -38,6 +38,8 @@ document.getElementById("lineWidth").addEventListener("input", function () {
 
 document.getElementById("backgroundColor").addEventListener("input", function () {
     backgroundColor = this.value;
+    // the canvas is drawn again, so the new background appears behind the existing shapes
+    drawAll();
 });
 
 // ===================== Canvas and shapes =====================
@@ -85,11 +87,15 @@ function drawShape(shape) {
 }
 
 /**
- * Clears the canvas and draws again all the shapes,
+ * Draws the background and then all the shapes,
  * plus the shape that is being drawn now (the preview).
  */
 function drawAll() {
-    context.clearRect(0, 0, canvas.width, canvas.height);
+    // the background is a filled rectangle as big as the canvas;
+    // it covers everything that was drawn before, so the canvas is "cleared"
+    // and the background is part of the image (it is included in the export)
+    context.fillStyle = backgroundColor;
+    context.fillRect(0, 0, canvas.width, canvas.height);
 
     for (let i = 0; i < shapes.length; i++) {
         drawShape(shapes[i]);
@@ -151,3 +157,7 @@ document.addEventListener("mouseup", function () {
     currentShape = null;
     drawAll();
 });
+
+// ===================== Start =====================
+// The background is drawn when the page is loaded
+drawAll();
