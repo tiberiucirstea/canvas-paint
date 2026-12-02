@@ -71,6 +71,15 @@ function drawShape(shape) {
         const radiusX = Math.abs(shape.width / 2);
         const radiusY = Math.abs(shape.height / 2);
         context.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, 2 * Math.PI);
+    } else if (shape.type === "rectangle") {
+        // rect(x, y, width, height) adds a rectangle to the current path
+        // https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/rect
+        context.rect(shape.x, shape.y, shape.width, shape.height);
+    } else if (shape.type === "line") {
+        // the line goes from (x, y) to (x + width, y + height)
+        // https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/lineTo
+        context.moveTo(shape.x, shape.y);
+        context.lineTo(shape.x + shape.width, shape.y + shape.height);
     }
     context.stroke();
 }
