@@ -1,0 +1,80 @@
+/* General page style */
+body {
+    background-color: #eee;
+    font-family: sans-serif;
+}
+
+/* Canvas centered in the page */
+/* translate(-50%, -50%) moves the canvas back by half of its own size: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/transform-function/translate */
+#canvas {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    border: 1px solid #999;
+    cursor: crosshair;
+}
+
+/* Semi-transparent bars that contain the controls */
+.outline {
+    background-color: rgba(200, 200, 200, 0.8);
+    padding: 10px;
+    position: fixed;
+    left: 50%;
+    transform: translate(-50%);
+}
+
+.top {
+    top: 10px;
+}
+
+.bottom {
+    bottom: 10px;
+}
+
+/* Side panel, fixed on the right and centered vertically */
+.side {
+    top: 50%;
+    left: auto;
+    right: 10px;
+    transform: translateY(-50%);
+    width: 220px;
+}
+
+.side h3 {
+    margin: 0 0 8px 0;
+}
+
+/* List of shapes */
+#shapeList {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 15px 0;
+    min-height: 50px;
+}
+
+#shapeList li {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px;
+    cursor: pointer;
+}
+
+/* Selected tool / selected shape */
+button.selected,
+#shapeList li.selected {
+    background-color: #3498db;
+    color: white;
+}
+
+/* Properties form: label on the left, input on the right */
+#propertiesForm label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+#propertiesForm input {
+    width: 90px;
+}
