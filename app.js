@@ -55,6 +55,9 @@ const shapes = [];
 // The shape that is being drawn now (while the mouse button is pressed)
 let currentShape = null;
 
+// The position in the shapes array of the shape selected in the list (-1 = no shape is selected)
+let selectedIndex = -1;
+
 /**
  * Draws one shape on the canvas.
  * @param {object} shape - the shape to draw
@@ -173,6 +176,16 @@ function updateShapeList() {
     for (let i = 0; i < shapes.length; i++) {
         const li = document.createElement("li");
 
+        // the selected shape is highlighted (the "selected" class from style.css)
+        if (i === selectedIndex) {
+            li.classList.add("selected");
+        }
+
+        // a click on the item selects the shape
+        li.addEventListener("click", function () {
+            selectShape(i);
+        });
+
         // the name of the shape, for example "ellipse 1"
         const name = document.createElement("span");
         name.textContent = shapes[i].type + " " + (i + 1);
@@ -182,10 +195,22 @@ function updateShapeList() {
         const btnDelete = document.createElement("button");
         btnDelete.type = "button";
         btnDelete.textContent = "Delete";
-        btnDelete.addEventListener("click", function () {
+        btnDelete.addEventListener("click", function (ev) {
+            // the button is inside the li, so without this the click would also reach the li and select the shape
+            // https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation
+            ev.stopPropagation();
+
             // splice(i, 1) removes one element from position i of the array
             // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice
             shapes.splice(i, 1);
+
+            // the selection is updated: the selected shape was deleted, or it moved one position up
+            if (i === selectedIndex) {
+                selectShape(-1);
+            } else if (i < selectedIndex) {
+                selectedIndex--;
+            }
+
             drawAll();
             updateShapeList();
         });
@@ -195,6 +220,68 @@ function updateShapeList() {
         shapeList.appendChild(li);
     }
 }
+
+// ===================== Properties of the selected shape =====================
+const propertiesForm = document.getElementById("propertiesForm");
+const propX = document.getElementById("propX");
+const propY = document.getElementById("propY");
+const propWidth = document.getElementById("propWidth");
+const propHeight = document.getElementById("propHeight");
+
+/**
+ * Selects a shape: it is highlighted in the list and its properties are shown in the form.
+ * @param {number} index - the position of the shape in the shapes array (-1 = no selection)
+ */
+function selectShape(index) {
+    selectedIndex = index;
+
+    if (index === -1) {
+        // no shape is selected: the form is emptied
+        propX.value = "";
+        propY.value = "";
+        propWidth.value = "";
+        propHeight.value = "";
+    } else {
+        const shape = shapes[index];
+        propX.value = Math.round(shape.x);
+        propY.value = Math.round(shape.y);
+        propWidth.value = Math.round(shape.width);
+        propHeight.value = Math.round(shape.height);
+    }
+
+    updateShapeList();
+}
+
+// Apply: the values from the form are saved in the selected shape
+propertiesForm.addEventListener("submit", function (ev) {
+    // without this, the form would reload the page
+    // https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
+    ev.preventDefault();
+
+    if (selectedIndex === -1) {
+        return; // no shape is selected
+    }
+
+    // the values of the inputs are strings, so they are converted to numbers
+    const x = Number(propX.value);
+    const y = Number(propY.value);
+    const width = Number(propWidth.value);
+    const height = Number(propHeight.value);
+
+    // the shape is not changed if one of the fields is not a valid number
+    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN
+    if (Number.isNaN(x) || Number.isNaN(y) || Number.isNaN(width) || Number.isNaN(height)) {
+        return;
+    }
+
+    const shape = shapes[selectedIndex];
+    shape.x = x;
+    shape.y = y;
+    shape.width = width;
+    shape.height = height;
+
+    drawAll();
+});
 
 // ===================== Export PNG =====================
 document.getElementById("btnExportPng").addEventListener("click", function () {

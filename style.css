@@ -64,11 +64,16 @@ body {
     cursor: pointer;
 }
 
-/* Selected tool / selected shape */
-button.selected,
-#shapeList li.selected {
+/* Selected tool */
+button.selected {
     background-color: #3498db;
     color: white;
+}
+
+/* Selected shape: a light background, so the name (written in the color of the shape) remains readable */
+#shapeList li.selected {
+    background-color: #d6eaf8;
+    outline: 1px solid #3498db;
 }
 
 /* Properties form: label on the left, input on the right */
