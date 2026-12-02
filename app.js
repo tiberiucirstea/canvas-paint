@@ -175,6 +175,86 @@ document.getElementById("btnExportPng").addEventListener("click", function () {
     a.click();
 });
 
+// ===================== Export SVG =====================
+const svgns = "http://www.w3.org/2000/svg";
+
+/**
+ * Creates the SVG element for one shape.
+ * Width and height can be negative (when the mouse is dragged to the left or up),
+ * but SVG does not accept negative sizes, so the top-left corner is computed with Math.min.
+ * @param {object} shape - the shape from the shapes array
+ * @returns {SVGElement}
+ */
+function createSvgShape(shape) {
+    let element;
+
+    if (shape.type === "ellipse") {
+        // https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/ellipse
+        element = document.createElementNS(svgns, "ellipse");
+        element.setAttribute("cx", shape.x + shape.width / 2);
+        element.setAttribute("cy", shape.y + shape.height / 2);
+        element.setAttribute("rx", Math.abs(shape.width / 2));
+        element.setAttribute("ry", Math.abs(shape.height / 2));
+    } else if (shape.type === "rectangle") {
+        // https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/rect
+        element = document.createElementNS(svgns, "rect");
+        element.setAttribute("x", Math.min(shape.x, shape.x + shape.width));
+        element.setAttribute("y", Math.min(shape.y, shape.y + shape.height));
+        element.setAttribute("width", Math.abs(shape.width));
+        element.setAttribute("height", Math.abs(shape.height));
+    } else if (shape.type === "line") {
+        // https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/line
+        element = document.createElementNS(svgns, "line");
+        element.setAttribute("x1", shape.x);
+        element.setAttribute("y1", shape.y);
+        element.setAttribute("x2", shape.x + shape.width);
+        element.setAttribute("y2", shape.y + shape.height);
+    }
+
+    // the same outline as on the canvas; the shapes are not filled
+    element.setAttribute("stroke", shape.color);
+    element.setAttribute("stroke-width", shape.lineWidth);
+    element.setAttribute("fill", "none");
+
+    return element;
+}
+
+document.getElementById("btnExportSvg").addEventListener("click", function () {
+    // 1. The svg element has the same size as the canvas
+    const svg = document.createElementNS(svgns, "svg");
+    svg.setAttribute("width", canvas.width);
+    svg.setAttribute("height", canvas.height);
+
+    // 2. The background is a rectangle as big as the drawing
+    const background = document.createElementNS(svgns, "rect");
+    background.setAttribute("width", canvas.width);
+    background.setAttribute("height", canvas.height);
+    background.setAttribute("fill", backgroundColor);
+    svg.appendChild(background);
+
+    // 3. One SVG element for each shape, in the same order as on the canvas
+    for (let i = 0; i < shapes.length; i++) {
+        svg.appendChild(createSvgShape(shapes[i]));
+    }
+
+    // 4. The svg element is converted to text
+    // https://developer.mozilla.org/en-US/docs/Web/API/XMLSerializer
+    const svgText = new XMLSerializer().serializeToString(svg);
+
+    // 5. The text is saved in a file (Blob) and downloaded with a link, like the PNG
+    // https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static
+    const blob = new Blob([svgText], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "drawing.svg";
+    a.click();
+
+    // the temporary URL is no longer needed
+    URL.revokeObjectURL(url);
+});
+
 // ===================== Start =====================
 // The background is drawn when the page is loaded
 drawAll();
