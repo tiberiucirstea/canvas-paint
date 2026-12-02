@@ -59,10 +59,29 @@ let currentShape = null;
 let selectedIndex = -1;
 
 /**
+ * Checks if a shape has a size that can be seen:
+ * a line needs a length, an ellipse or a rectangle needs both a width and a height.
+ * (in an SVG file, an ellipse or a rectangle with a width or a height of 0 is not drawn at all)
+ * @param {object} shape
+ * @returns {boolean}
+ */
+function hasSize(shape) {
+    if (shape.type === "line") {
+        return shape.width !== 0 || shape.height !== 0;
+    }
+    return shape.width !== 0 && shape.height !== 0;
+}
+
+/**
  * Draws one shape on the canvas.
  * @param {object} shape - the shape to draw
  */
 function drawShape(shape) {
+    // a shape without a size is not drawn, the same as in the SVG export
+    if (!hasSize(shape)) {
+        return;
+    }
+
     context.strokeStyle = shape.color;
     context.lineWidth = shape.lineWidth;
 
@@ -111,19 +130,27 @@ function drawAll() {
 
 /**
  * Returns the position of the mouse relative to the top-left corner of the canvas.
+ * offsetX and offsetY are measured from the inside of the canvas border,
+ * so the shape starts exactly under the cursor (the 1px border is not counted)
+ * https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/offsetX
  * @param {MouseEvent} ev
  */
 function getMousePosition(ev) {
-    const rect = canvas.getBoundingClientRect();
     return {
-        x: ev.clientX - rect.left,
-        y: ev.clientY - rect.top
+        x: ev.offsetX,
+        y: ev.offsetY
     };
 }
 
 // ===================== Drawing with the mouse =====================
 // 1. mousedown: a new shape starts at the mouse position
 canvas.addEventListener("mousedown", function (ev) {
+    // only the left button draws (0 = left, 1 = middle, 2 = right)
+    // https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/button
+    if (ev.button !== 0) {
+        return;
+    }
+
     const position = getMousePosition(ev);
     currentShape = {
         type: currentTool,
@@ -153,8 +180,9 @@ document.addEventListener("mouseup", function () {
     if (currentShape === null) {
         return;
     }
-    // a simple click (without moving the mouse) does not create a shape
-    if (currentShape.width !== 0 || currentShape.height !== 0) {
+    // the shape is saved only if it has a size
+    // (a simple click, without moving the mouse, does not create a shape)
+    if (hasSize(currentShape)) {
         shapes.push(currentShape);
     }
     currentShape = null;
@@ -262,23 +290,16 @@ propertiesForm.addEventListener("submit", function (ev) {
         return; // no shape is selected
     }
 
+    // the event is triggered only if all the fields contain whole numbers:
+    // the inputs are of type "number" and "required" (see index.html),
+    // so the browser shows a message and does not send the form if a field is empty or wrong
+
     // the values of the inputs are strings, so they are converted to numbers
-    const x = Number(propX.value);
-    const y = Number(propY.value);
-    const width = Number(propWidth.value);
-    const height = Number(propHeight.value);
-
-    // the shape is not changed if one of the fields is not a valid number
-    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN
-    if (Number.isNaN(x) || Number.isNaN(y) || Number.isNaN(width) || Number.isNaN(height)) {
-        return;
-    }
-
     const shape = shapes[selectedIndex];
-    shape.x = x;
-    shape.y = y;
-    shape.width = width;
-    shape.height = height;
+    shape.x = Number(propX.value);
+    shape.y = Number(propY.value);
+    shape.width = Number(propWidth.value);
+    shape.height = Number(propHeight.value);
 
     drawAll();
 });

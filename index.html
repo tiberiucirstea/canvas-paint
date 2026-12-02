@@ -41,11 +41,13 @@
 
         <h3>Properties</h3>
         <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/number -->
+        <!-- required: the form is not sent while a field is empty -->
+        <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required -->
         <form id="propertiesForm">
-            <label>X <input type="number" id="propX"></label>
-            <label>Y <input type="number" id="propY"></label>
-            <label>Width <input type="number" id="propWidth"></label>
-            <label>Height <input type="number" id="propHeight"></label>
+            <label>X <input type="number" id="propX" required></label>
+            <label>Y <input type="number" id="propY" required></label>
+            <label>Width <input type="number" id="propWidth" required></label>
+            <label>Height <input type="number" id="propHeight" required></label>
             <button type="submit">Apply</button>
         </form>
     </div>
