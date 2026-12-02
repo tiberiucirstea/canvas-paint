@@ -39,3 +39,106 @@ document.getElementById("lineWidth").addEventListener("input", function () {
 document.getElementById("backgroundColor").addEventListener("input", function () {
     backgroundColor = this.value;
 });
+
+// ===================== Canvas and shapes =====================
+const canvas = document.getElementById("canvas");
+const context = canvas.getContext("2d"); // CanvasRenderingContext2D
+
+// All the shapes drawn so far. Each shape is an object:
+// { type, x, y, width, height, color, lineWidth }
+// (x, y) is the point where the mouse was pressed,
+// width and height are the distance to the point where the mouse is released
+const shapes = [];
+
+// The shape that is being drawn now (while the mouse button is pressed)
+let currentShape = null;
+
+/**
+ * Draws one shape on the canvas.
+ * @param {object} shape - the shape to draw
+ */
+function drawShape(shape) {
+    context.strokeStyle = shape.color;
+    context.lineWidth = shape.lineWidth;
+
+    context.beginPath();
+    if (shape.type === "ellipse") {
+        // the ellipse fits inside the rectangle (x, y, width, height):
+        // its center is in the middle of the rectangle and the radii are half of its sides
+        // https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/ellipse
+        const centerX = shape.x + shape.width / 2;
+        const centerY = shape.y + shape.height / 2;
+        const radiusX = Math.abs(shape.width / 2);
+        const radiusY = Math.abs(shape.height / 2);
+        context.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, 2 * Math.PI);
+    }
+    context.stroke();
+}
+
+/**
+ * Clears the canvas and draws again all the shapes,
+ * plus the shape that is being drawn now (the preview).
+ */
+function drawAll() {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < shapes.length; i++) {
+        drawShape(shapes[i]);
+    }
+
+    if (currentShape !== null) {
+        drawShape(currentShape);
+    }
+}
+
+/**
+ * Returns the position of the mouse relative to the top-left corner of the canvas.
+ * @param {MouseEvent} ev
+ */
+function getMousePosition(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+        x: ev.clientX - rect.left,
+        y: ev.clientY - rect.top
+    };
+}
+
+// ===================== Drawing with the mouse =====================
+// 1. mousedown: a new shape starts at the mouse position
+canvas.addEventListener("mousedown", function (ev) {
+    const position = getMousePosition(ev);
+    currentShape = {
+        type: currentTool,
+        x: position.x,
+        y: position.y,
+        width: 0,
+        height: 0,
+        color: strokeColor,
+        lineWidth: lineWidth
+    };
+});
+
+// 2. mousemove: while the button is pressed, the shape follows the mouse (preview)
+canvas.addEventListener("mousemove", function (ev) {
+    if (currentShape === null) {
+        return; // the mouse button is not pressed
+    }
+    const position = getMousePosition(ev);
+    currentShape.width = position.x - currentShape.x;
+    currentShape.height = position.y - currentShape.y;
+    drawAll();
+});
+
+// 3. mouseup: the shape is saved in the list of shapes
+// (the event is handled on the document, so it works even if the mouse is released outside the canvas)
+document.addEventListener("mouseup", function () {
+    if (currentShape === null) {
+        return;
+    }
+    // a simple click (without moving the mouse) does not create a shape
+    if (currentShape.width !== 0 || currentShape.height !== 0) {
+        shapes.push(currentShape);
+    }
+    currentShape = null;
+    drawAll();
+});
