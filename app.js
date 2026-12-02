@@ -158,6 +158,23 @@ document.addEventListener("mouseup", function () {
     drawAll();
 });
 
+// ===================== Export PNG =====================
+document.getElementById("btnExportPng").addEventListener("click", function () {
+    // toDataURL returns the content of the canvas as a PNG image, encoded as text
+    // https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toDataURL
+    const dataUrl = canvas.toDataURL("image/png");
+
+    // A link is created in memory (it is not added to the page)
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    // The download attribute: the file is downloaded instead of being opened
+    // https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#download
+    a.download = "drawing.png";
+
+    // Simulate a click on the link
+    a.click();
+});
+
 // ===================== Start =====================
 // The background is drawn when the page is loaded
 drawAll();
