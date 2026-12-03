@@ -134,15 +134,24 @@ function drawAll() {
 
 /**
  * Returns the position of the mouse relative to the top-left corner of the canvas.
- * offsetX and offsetY are measured from the inside of the canvas border,
- * so the shape starts exactly under the cursor (the 1px border is not counted)
- * https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/offsetX
+ * It works even when the mouse is outside the canvas (the values are then negative
+ * or larger than the size of the canvas):
+ * clientX / clientY = the position of the mouse in the window,
+ * getBoundingClientRect() = the position of the canvas in the window,
+ * clientLeft / clientTop = the width of the canvas border (1px), which is not part of the drawing
+ * https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/clientX
+ * https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect
+ * https://developer.mozilla.org/en-US/docs/Web/API/Element/clientLeft
  * @param {MouseEvent} ev
  */
 function getMousePosition(ev) {
+    const rect = canvas.getBoundingClientRect();
     return {
-        x: ev.offsetX,
-        y: ev.offsetY
+        // Math.round: the canvas can be placed at a fraction of a pixel (it is centered),
+        // so the result is rounded to whole pixels (the Properties fields accept only whole numbers)
+        // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/round
+        x: Math.round(ev.clientX - rect.left - canvas.clientLeft),
+        y: Math.round(ev.clientY - rect.top - canvas.clientTop)
     };
 }
 
@@ -168,7 +177,9 @@ canvas.addEventListener("mousedown", function (ev) {
 });
 
 // 2. mousemove: while the button is pressed, the shape follows the mouse (preview)
-canvas.addEventListener("mousemove", function (ev) {
+// (the event is handled on the document, so the shape keeps following the mouse even outside the canvas;
+// the part of the shape outside the canvas is simply not visible)
+document.addEventListener("mousemove", function (ev) {
     if (currentShape === null) {
         return; // the mouse button is not pressed
     }
