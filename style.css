@@ -1,88 +1,313 @@
-/* General page style */
+/* ===================== General ===================== */
+/* Colors: light grays for the interface, white for the drawing and the lists,
+   dark gray (#222) for the selected elements and the main button */
+
+/* width and height include the padding and the border, so the sizes are easier to control */
+/* https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-sizing */
+* {
+    box-sizing: border-box;
+}
+
+/* the page fills the whole window */
+html,
 body {
-    background-color: #eee;
-    font-family: sans-serif;
+    height: 100%;
 }
 
-/* Canvas centered in the page */
-/* translate(-50%, -50%) moves the canvas back by half of its own size: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/transform-function/translate */
-#canvas {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: white;
-    border: 1px solid #999;
-    cursor: crosshair;
+/* The page is a grid with 2 columns and 2 rows:
+   - first row: the top bar, over both columns
+   - second row: the drawing area (all the free width) and the side panel (260px)
+   https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Basic_concepts */
+body {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    grid-template-rows: auto 1fr;
+    /* in a narrower window the page gets a horizontal scrollbar instead of squeezing the panels */
+    min-width: 900px;
+    /* the default font of the operating system (San Francisco on macOS, Segoe UI on Windows) */
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #222;
+    background-color: #e8e8e8;
 }
 
-/* Semi-transparent bars that contain the controls */
-.outline {
-    background-color: rgba(200, 200, 200, 0.8);
-    padding: 10px;
-    position: fixed;
-    left: 50%;
-    transform: translate(-50%);
-}
-
-.top {
-    top: 10px;
-}
-
-.bottom {
-    bottom: 10px;
-}
-
-/* Side panel, fixed on the right and centered vertically */
-.side {
-    top: 50%;
-    left: auto;
-    right: 10px;
-    transform: translateY(-50%);
-    width: 220px;
-}
-
-.side h3 {
-    margin: 0 0 8px 0;
-}
-
-/* List of shapes */
-#shapeList {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 15px 0;
-    min-height: 50px;
-    /* when there are many shapes, the list gets a scrollbar instead of growing out of the page */
-    max-height: 250px;
-    overflow-y: auto;
-}
-
-#shapeList li {
-    display: flex;
-    justify-content: space-between;
-    padding: 4px;
+/* All the buttons: white, with a thin border */
+button {
+    font: inherit;
+    color: #222;
+    background-color: #fff;
+    border: 1px solid #c4c4c4;
+    border-radius: 3px;
+    padding: 4px 10px;
     cursor: pointer;
 }
 
-/* Selected tool */
-button.selected {
-    background-color: #3498db;
-    color: white;
+button:hover {
+    background-color: #f0f0f0;
 }
 
-/* Selected shape: a light background, so the name (written in the color of the shape) remains readable */
+/* ===================== Top bar ===================== */
+/* The elements are placed on one row (flexbox); if the window is too narrow, they continue on a second row
+   https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Flexible_box_layout/Basic_concepts */
+.toolbar {
+    grid-column: 1 / 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    /* a label is never split on two lines */
+    white-space: nowrap;
+    padding: 8px 16px;
+    background-color: #fafafa;
+    border-bottom: 1px solid #d4d4d4;
+}
+
+.toolbar h1 {
+    margin: 0 8px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* A group of controls that belong together */
+.group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* A thin vertical line between two groups */
+.group + .group {
+    padding-left: 16px;
+    border-left: 1px solid #dcdcdc;
+}
+
+/* margin-left: auto pushes the export buttons to the right end of the bar */
+.toolbar .export {
+    margin-left: auto;
+    border-left: none;
+}
+
+.toolbar label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #555;
+}
+
+/* The tool buttons are joined: no space between them, rounded corners only at the ends */
+.tools {
+    gap: 0;
+}
+
+.tools button {
+    border-radius: 0;
+    /* the borders of two neighbouring buttons overlap, so the line between them is 1px */
+    margin-left: -1px;
+}
+
+.tools button:first-child {
+    border-radius: 3px 0 0 3px;
+    margin-left: 0;
+}
+
+.tools button:last-child {
+    border-radius: 0 3px 3px 0;
+}
+
+/* Selected tool (the "selected" class is set from JavaScript) */
+button.selected,
+button.selected:hover {
+    /* position: relative draws its border above the borders of the neighbouring buttons */
+    position: relative;
+    color: #fff;
+    background-color: #222;
+    border-color: #222;
+}
+
+/* The color inputs are shown as small color samples */
+input[type="color"] {
+    width: 30px;
+    height: 22px;
+    padding: 2px;
+    border: 1px solid #c4c4c4;
+    border-radius: 3px;
+    background-color: #fff;
+    cursor: pointer;
+}
+
+/* accent-color: the color of the slider, the same as the selected elements */
+/* https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/accent-color */
+input[type="range"] {
+    width: 110px;
+    accent-color: #222;
+}
+
+/* fixed width, so the bar does not move when the value changes from "9 px" to "10 px" */
+#lineWidthValue {
+    min-width: 34px;
+    color: #555;
+}
+
+/* ===================== Drawing area ===================== */
+/* overflow: auto adds scrollbars only when the canvas does not fit in the area
+   https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow */
+.workspace {
+    display: flex;
+    overflow: auto;
+    padding: 24px;
+}
+
+/* margin: auto centers the canvas horizontally and vertically inside the area */
+#canvas {
+    margin: auto;
+    border: 1px solid #c8c8c8;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    cursor: crosshair;
+}
+
+/* ===================== Side panel ===================== */
+/* The panel is a column: titles, list, properties form */
+.panel {
+    display: flex;
+    flex-direction: column;
+    /* the panel can become shorter than its content; if needed, it gets a scrollbar */
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+    background-color: #fafafa;
+    border-left: 1px solid #d4d4d4;
+}
+
+/* Small titles, written with capital letters by the CSS */
+/* https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-transform */
+.panel h2 {
+    margin: 0 0 8px 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #777;
+}
+
+/* List of shapes: takes all the free height of the panel; when there are many shapes, it gets a scrollbar */
+#shapeList {
+    flex: 1;
+    min-height: 80px;
+    margin: 0 0 20px 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+    background-color: #fff;
+    border: 1px solid #d4d4d4;
+    border-radius: 3px;
+}
+
+/* When the list has no items, a text is shown instead (it is not an item of the list, only CSS) */
+/* https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:empty */
+/* https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::before */
+#shapeList:empty::before {
+    content: "No shapes yet";
+    display: block;
+    padding: 10px;
+    color: #999;
+}
+
+/* One item: color square, name, Delete button */
+#shapeList li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 4px 10px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+#shapeList li:hover {
+    background-color: #f6f6f6;
+}
+
+/* Selected shape: gray background and a dark line on the left side */
 #shapeList li.selected {
-    background-color: #d6eaf8;
-    outline: 1px solid #3498db;
+    background-color: #ebebeb;
+    box-shadow: inset 2px 0 0 #222;
 }
 
-/* Properties form: label on the left, input on the right */
+/* Small square in the color of the shape (the color is set from JavaScript);
+   the border keeps it visible even when the shape is white */
+#shapeList .swatch {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    border-radius: 2px;
+}
+
+/* The name takes the free space; "ellipse 1" is shown as "Ellipse 1" */
+#shapeList .name {
+    flex: 1;
+    text-transform: capitalize;
+}
+
+/* The Delete button is discreet and becomes red only when the mouse is over it */
+#shapeList li button {
+    padding: 1px 6px;
+    font-size: 12px;
+    color: #888;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+#shapeList li button:hover {
+    color: #b3261e;
+    background-color: #fff;
+    border-color: #e2b8b4;
+}
+
+/* Properties form: a grid with 2 columns (X and Y, Width and Height) and the Apply button below */
+#propertiesForm fieldset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+/* While no shape is selected, the fields are disabled and look faded */
+/* https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:disabled */
+#propertiesForm fieldset:disabled {
+    opacity: 0.45;
+}
+
+/* The label is written above its field */
 #propertiesForm label {
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 5px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    color: #555;
 }
 
 #propertiesForm input {
-    width: 90px;
+    width: 100%;
+    padding: 4px 6px;
+    font: inherit;
+    color: #222;
+    background-color: #fff;
+    border: 1px solid #c4c4c4;
+    border-radius: 3px;
+}
+
+/* Apply: the main button of the panel, over both columns */
+#propertiesForm button {
+    grid-column: 1 / 3;
+    margin-top: 4px;
+    padding: 6px;
+    color: #fff;
+    background-color: #222;
+    border-color: #222;
+}
+
+#propertiesForm button:hover {
+    background-color: #000;
 }

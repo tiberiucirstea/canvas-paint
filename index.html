@@ -12,51 +12,77 @@
 </head>
 
 <body>
-    <!-- Drawing surface (the size is set with attributes, not with CSS, to avoid stretching) -->
-    <canvas id="canvas" width="800" height="500">
-        Your browser does not support the canvas element.
-    </canvas>
+    <!-- The page has 3 areas: the top bar (header), the drawing area (main) and the side panel (aside) -->
+    <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/header -->
+    <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/main -->
+    <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/aside -->
 
-    <!-- Top toolbar: drawing tool and drawing settings -->
-    <div class="outline top">
+    <!-- Top bar: drawing tools, drawing settings and export -->
+    <header class="toolbar">
+        <h1>Canvas Paint</h1>
+
+        <!-- Drawing tools (only one is selected at a time) -->
         <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/Use_data_attributes -->
-        <button type="button" data-tool="ellipse" class="selected">Ellipse</button>
-        <button type="button" data-tool="rectangle">Rectangle</button>
-        <button type="button" data-tool="line">Line</button>
+        <div class="group tools">
+            <button type="button" data-tool="ellipse" class="selected">Ellipse</button>
+            <button type="button" data-tool="rectangle">Rectangle</button>
+            <button type="button" data-tool="line">Line</button>
+        </div>
 
-        <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/color -->
-        <label>Color <input type="color" id="strokeColor" value="#000000"></label>
+        <!-- Color and width of the outline, used for the next shapes -->
+        <div class="group">
+            <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/color -->
+            <label>Color <input type="color" id="strokeColor" value="#000000"></label>
 
-        <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/range -->
-        <label>Width <input type="range" id="lineWidth" min="1" max="20" value="2"></label>
+            <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/range -->
+            <label>Line width <input type="range" id="lineWidth" min="1" max="20" value="2"></label>
 
-        <label>Background <input type="color" id="backgroundColor" value="#ffffff"></label>
-    </div>
+            <!-- The chosen width, written from JavaScript when the slider moves -->
+            <span id="lineWidthValue">2 px</span>
+        </div>
+
+        <!-- Background color of the drawing -->
+        <div class="group">
+            <label>Background <input type="color" id="backgroundColor" value="#ffffff"></label>
+        </div>
+
+        <!-- Export (on the right side of the bar) -->
+        <div class="group export">
+            <button id="btnExportPng" type="button">Export PNG</button>
+            <button id="btnExportSvg" type="button">Export SVG</button>
+        </div>
+    </header>
+
+    <!-- Drawing area: the canvas is in the middle; if the window is too small, this area gets scrollbars -->
+    <main class="workspace">
+        <!-- Drawing surface (the size is set with attributes, not with CSS, to avoid stretching) -->
+        <canvas id="canvas" width="800" height="500">
+            Your browser does not support the canvas element.
+        </canvas>
+    </main>
 
     <!-- Side panel: list of shapes and properties of the selected shape -->
-    <div class="outline side">
-        <h3>Shapes</h3>
+    <aside class="panel">
+        <h2>Shapes</h2>
         <!-- Filled from JavaScript -->
         <ul id="shapeList"></ul>
 
-        <h3>Properties</h3>
+        <h2>Properties</h2>
         <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/number -->
         <!-- required: the form is not sent while a field is empty -->
         <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required -->
         <form id="propertiesForm">
-            <label>X <input type="number" id="propX" required></label>
-            <label>Y <input type="number" id="propY" required></label>
-            <label>Width <input type="number" id="propWidth" required></label>
-            <label>Height <input type="number" id="propHeight" required></label>
-            <button type="submit">Apply</button>
+            <!-- fieldset groups the fields; while it is disabled (no shape is selected), they cannot be used -->
+            <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset -->
+            <fieldset id="propertiesFields" disabled>
+                <label>X <input type="number" id="propX" required></label>
+                <label>Y <input type="number" id="propY" required></label>
+                <label>Width <input type="number" id="propWidth" required></label>
+                <label>Height <input type="number" id="propHeight" required></label>
+                <button type="submit">Apply</button>
+            </fieldset>
         </form>
-    </div>
-
-    <!-- Bottom toolbar: export -->
-    <div class="outline bottom">
-        <button id="btnExportPng" type="button">Export PNG</button>
-        <button id="btnExportSvg" type="button">Export SVG</button>
-    </div>
+    </aside>
 
     <script src="app.js"></script>
 </body>

@@ -34,6 +34,10 @@ document.getElementById("strokeColor").addEventListener("input", function () {
 document.getElementById("lineWidth").addEventListener("input", function () {
     // the value of an input is always a string, so it is converted to a number
     lineWidth = parseInt(this.value);
+
+    // the chosen width is also written next to the slider
+    // https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent
+    document.getElementById("lineWidthValue").textContent = lineWidth + " px";
 });
 
 document.getElementById("backgroundColor").addEventListener("input", function () {
@@ -214,11 +218,19 @@ function updateShapeList() {
             selectShape(i);
         });
 
+        // a small square in the color of the shape
+        // (the name stays dark, so it can be read for any color of the shape, even white)
+        // className sets the class used in style.css, style.backgroundColor sets the color of the square
+        // https://developer.mozilla.org/en-US/docs/Web/API/Element/className
+        // https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style
+        const swatch = document.createElement("span");
+        swatch.className = "swatch";
+        swatch.style.backgroundColor = shapes[i].color;
+
         // the name of the shape, for example "ellipse 1"
         const name = document.createElement("span");
+        name.className = "name";
         name.textContent = shapes[i].type + " " + (i + 1);
-        // the text is shown in the color of the shape
-        name.style.color = shapes[i].color;
 
         const btnDelete = document.createElement("button");
         btnDelete.type = "button";
@@ -243,6 +255,7 @@ function updateShapeList() {
             updateShapeList();
         });
 
+        li.appendChild(swatch);
         li.appendChild(name);
         li.appendChild(btnDelete);
         shapeList.appendChild(li);
@@ -255,6 +268,8 @@ const propX = document.getElementById("propX");
 const propY = document.getElementById("propY");
 const propWidth = document.getElementById("propWidth");
 const propHeight = document.getElementById("propHeight");
+// the fieldset that contains the 4 fields and the Apply button
+const propertiesFields = document.getElementById("propertiesFields");
 
 /**
  * Selects a shape: it is highlighted in the list and its properties are shown in the form.
@@ -262,6 +277,11 @@ const propHeight = document.getElementById("propHeight");
  */
 function selectShape(index) {
     selectedIndex = index;
+
+    // the fields can be used only while a shape is selected
+    // (a disabled fieldset disables all the fields and the button inside it)
+    // https://developer.mozilla.org/en-US/docs/Web/API/HTMLFieldSetElement/disabled
+    propertiesFields.disabled = (index === -1);
 
     if (index === -1) {
         // no shape is selected: the form is emptied
